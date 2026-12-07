@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rede do NeuroLab</title>
+<meta name="description" content="Mapa da rede do NeuroLab (Instituto de Física, UFAL): orientandos, ex-orientandos, coautores e parceiros de projeto, no mundo e no Brasil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  /* Identidade do NeuroLab: Neuro cinza #8d99ae, Lab rosa #d1495b; fundo cinza-claro e moldura fina. */
+  :root {
+    --cinza: #8d99ae; --rosa: #d1495b; --marinho: #0a0a5e; --verde: #2a9d8f;
+    --fundo: #edf2f4; --moldura: #bdc6d1; --texto: #2b2d42; --suave: #5c677d; --cartao: #ffffff;
+    --c-atual: #d1495b; --c-ex: #0a0a5e; --c-coautor: #2a9d8f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Open Sans", system-ui, sans-serif; color: var(--texto); background: var(--fundo); line-height: 1.5; font-size: 16px; }
+  .moldura { max-width: 1280px; margin: 20px auto; padding: 24px 20px 32px; border: 4px solid var(--cinza);
+    outline: 3px solid var(--moldura); outline-offset: -12px; background: var(--fundo); }
+  header { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding: 6px 8px 0; }
+  header img { width: 190px; height: auto; }
+  h1 { font-family: "Poppins", sans-serif; font-weight: 700; font-size: 2rem; line-height: 1.15; color: var(--rosa); margin: 0 0 6px; }
+  header p { margin: 0; color: var(--suave); max-width: 640px; }
+  h2 { font-family: "Poppins", sans-serif; font-weight: 600; font-size: 1.25rem; margin: 28px 8px 10px; }
+  .numeros { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 8px 0; }
+  .numero { background: var(--cartao); border: 1px solid var(--moldura); border-radius: 12px; padding: 10px 16px; min-width: 120px; }
+  .numero b { display: block; font-family: "Poppins", sans-serif; font-size: 1.6rem; line-height: 1.1; }
+  .numero span { color: var(--suave); font-size: .85rem; }
+  .controles { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 20px 8px 12px; }
+  .grupo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .grupo > span { font-size: .85rem; color: var(--suave); margin-right: 2px; }
+  button.chip { font: inherit; font-size: .9rem; border: 1px solid var(--moldura); background: var(--cartao); color: var(--texto);
+    border-radius: 999px; padding: 6px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+  button.chip[aria-pressed="true"] { background: var(--texto); color: #fff; border-color: var(--texto); }
+  button.chip.vista[aria-pressed="true"] { background: var(--rosa); border-color: var(--rosa); }
+  .bola { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+  input[type=search] { font: inherit; font-size: .95rem; padding: 7px 12px; border: 1px solid var(--moldura); border-radius: 999px;
+    min-width: 240px; background: var(--cartao); color: var(--texto); }
+  .area { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; margin: 0 8px; }
+  #mapa { height: 600px; border: 1px solid var(--moldura); border-radius: 14px; background: #dbe7f0; }
+  .leaflet-container { font-family: inherit; }
+  #painel { background: var(--cartao); border: 1px solid var(--moldura); border-radius: 14px; padding: 16px; height: 600px; overflow: auto; }
+  #painel h3 { font-family: "Poppins", sans-serif; font-weight: 600; font-size: 1.1rem; margin: 0 0 4px; }
+  #painel .sub { color: var(--suave); font-size: .88rem; margin: 0 0 12px; }
+  .pessoa { border-top: 1px solid #e3e8ee; padding: 10px 0; }
+  .pessoa:first-of-type { border-top: 0; }
+  .pessoa .nome { font-weight: 700; display: flex; gap: 8px; align-items: baseline; }
+  .pessoa .nome .bola { transform: translateY(1px); }
+  .pessoa .onde { font-size: .9rem; color: var(--suave); }
+  .pessoa .vinc { font-size: .88rem; margin-top: 4px; }
+  .pessoa ul { margin: 4px 0 0; padding-left: 18px; font-size: .84rem; color: var(--suave); }
+  .pessoa .topo { display: flex; gap: 12px; align-items: flex-start; }
+  .foto { width: 54px; height: 72px; flex: none; object-fit: cover; border-radius: 8px; border: 3px solid var(--cor, var(--cinza)); background: #f3f5f8; }
+  .foto.ini { display: flex; align-items: center; justify-content: center; font-family: "Poppins", sans-serif; font-weight: 600;
+    font-size: 1.05rem; color: var(--cor, var(--suave)); }
+  a.lattes { display: inline-block; margin-top: 3px; font-size: .84rem; font-weight: 600; text-decoration: none; }
+  a.lattes:hover { text-decoration: underline; }
+  .pessoa .nota { font-size: .82rem; color: var(--suave); font-style: italic; margin-top: 4px; }
+  .pessoa .fonte { font-size: .78rem; margin-top: 4px; }
+  .pessoa .fonte a { color: var(--suave); }
+  .selo { font-size: .72rem; font-weight: 600; border-radius: 999px; padding: 1px 8px; background: #f1e3e5; color: #8a2a37; white-space: nowrap; }
+  a { color: var(--rosa); }
+  .legenda { background: rgba(255,255,255,.95); padding: 8px 10px; border-radius: 8px; font-size: .8rem; line-height: 1.6; border: 1px solid var(--moldura); }
+  .legenda i { display: inline-block; width: 11px; height: 11px; vertical-align: middle; margin-right: 6px; border-radius: 50%; }
+  .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin: 0 8px; }
+  .lista .pessoa { background: var(--cartao); border: 1px solid var(--moldura); border-radius: 12px; padding: 12px 14px; }
+  .rodape { margin: 30px 8px 0; color: var(--suave); font-size: .86rem; }
+  .rodape p { margin: 6px 0; }
+  .erro-mapa { padding: 24px; color: var(--suave); }
+  @media (max-width: 900px) {
+    .area { grid-template-columns: 1fr; }
+    #mapa { height: 430px; }
+    #painel { height: auto; max-height: 520px; }
+  }
+  @media (max-width: 640px) {
+    .moldura { margin: 10px; padding: 18px 10px 26px; }
+    header img { width: 150px; }
+    h1 { font-size: 1.55rem; }
+    input[type=search] { min-width: 0; width: 100%; }
+    .grupo.busca { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="moldura">
+  <header>
+    <img src="logo-neurolab.png" alt="NeuroLab">
+    <div>
+      <h1>Rede do NeuroLab</h1>
+      <p>Com quem o NeuroLab, do Instituto de Física da UFAL, já trabalhou, e onde essas pessoas estão hoje: orientandos, ex-orientandos, coautores e parceiros de projeto.</p>
+    </div>
+  </header>
+
+  <div class="numeros" id="numeros"></div>
+
+  <div class="controles">
+    <div class="grupo" role="group" aria-label="Região do mapa">
+      <span>Ver:</span>
+      <button class="chip vista" data-v="mundo" aria-pressed="true">Mundo</button>
+      <button class="chip vista" data-v="brasil" aria-pressed="false">Só Brasil</button>
+    </div>
+    <div class="grupo" id="filtros" role="group" aria-label="Tipo de vínculo">
+      <span>Mostrar:</span>
+      <button class="chip" data-f="todos" aria-pressed="true">Todos</button>
+      <button class="chip" data-f="atual" aria-pressed="false"><i class="bola" style="background:var(--c-atual)"></i>Orientandos atuais</button>
+      <button class="chip" data-f="ex" aria-pressed="false"><i class="bola" style="background:var(--c-ex)"></i>Ex-orientandos</button>
+      <button class="chip" data-f="coautor" aria-pressed="false"><i class="bola" style="background:var(--c-coautor)"></i>Coautores e parceiros</button>
+    </div>
+    <div class="grupo busca">
+      <input type="search" id="busca" placeholder="Buscar pessoa, instituição ou cidade" aria-label="Buscar">
+    </div>
+  </div>
+
+  <div class="area">
+    <div id="mapa" role="region" aria-label="Mapa da rede"></div>
+    <aside id="painel" aria-live="polite"></aside>
+  </div>
+
+  <h2 id="titulo-lista">Todas as pessoas</h2>
+  <div class="lista" id="lista"></div>
+
+  <h2>A localizar</h2>
+  <p style="margin:0 8px 10px;color:var(--suave);font-size:.92rem">Pessoas com vínculo registrado, mas sem afiliação atual encontrada. Não aparecem no mapa.</p>
+  <div class="lista" id="localizar"></div>
+
+  <div class="rodape">
+    <p><b>De onde vêm os dados.</b> O vínculo com o NeuroLab vem do <a id="link-lattes" href="#">Lattes da Profa. Fernanda Selingardi Matias</a>, do CV de janeiro de 2026 e dos registros do grupo. A afiliação atual de cada pessoa vem do Lattes dela, do ORCID, de páginas institucionais ou de artigos recentes, e cada cartão mostra a fonte. Afiliações de confiança média ou baixa estão marcadas como "a confirmar". Levantamento de <span id="data"></span>.</p>
+    <p>Coautores entram por artigos em revista e trabalhos completos em congresso. Só aparecem nome e afiliação profissional, que são públicos.</p>
+    <p>NeuroLab · Instituto de Física · Universidade Federal de Alagoas · <a href="https://www.instagram.com/neurolab.if.ufal/">@neurolab.if.ufal</a> · <a href="https://fernandaselingardimatias.github.io/">outros observatórios</a></p>
+  </div>
+</div>
+
+<script src="dados.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+(function () {
+  const D = DADOS;
+  const COR = { atual: "#d1495b", ex: "#0a0a5e", coautor: "#2a9d8f" };
+  const ROTULO = { atual: "Orientando atual", ex: "Ex-orientando", coautor: "Coautor ou parceiro" };
+  const ORDEM = { atual: 0, ex: 1, coautor: 2 };
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  let filtro = "todos", vista = "mundo";
+
+  document.getElementById("data").textContent = D.gerado.split("-").reverse().join("/");
+  document.getElementById("link-lattes").href = D.lattes;
+
+  const ativos = () => D.pessoas.filter(p => filtro === "todos" || p.tipo === filtro)
+    .filter(p => vista === "mundo" || p.pais === "Brasil");
+
+  function numeros() {
+    const ps = D.pessoas;
+    const n = t => ps.filter(p => p.tipo === t).length;
+    const itens = [
+      [ps.length, "pessoas no mapa"], [n("atual"), "orientandos atuais"], [n("ex"), "ex-orientandos localizados"],
+      [n("coautor"), "coautores e parceiros"], [new Set(ps.map(p => p.pais)).size, "países"], [new Set(ps.map(p => p.instituicao)).size, "instituições"]
+    ];
+    document.getElementById("numeros").innerHTML = itens.map(([v, t]) => `<div class="numero"><b>${v}</b><span>${t}</span></div>`).join("");
+  }
+
+  function cartao(p) {
+    const onde = [p.unidade, p.instituicao].filter(Boolean).join(", ");
+    const lugar = p.pais === "Brasil" ? `${p.cidade} (${p.uf})` : `${p.cidade}, ${p.pais}`;
+    const vinc = [];
+    if (p.orientacao) vinc.push(`<b>${p.tipo === "atual" ? "Orientação" : "Foi orientado(a)"}:</b> ${esc(p.orientacao)}`);
+    if (p.formacao) vinc.push(`<b>Na formação da Fernanda:</b> ${esc(p.formacao)}`);
+    let extra = "";
+    if (p.artigos.length) extra += `<div class="vinc"><b>${plural(p.artigos.length, "artigo", "artigos")} em comum</b></div><ul>` +
+      p.artigos.map(a => `<li>${esc(a.titulo)} (<i>${esc(a.revista)}</i>, ${a.ano})</li>`).join("") + "</ul>";
+    if (p.projetos.length) extra += `<div class="vinc"><b>Projetos</b></div><ul>` + p.projetos.map(x => `<li>${esc(x)}</li>`).join("") + "</ul>";
+    const fonte = /^https?:/.test(p.fonte) ? `<a href="${esc(p.fonte)}" target="_blank" rel="noopener">fonte da afiliação</a>` : `fonte da afiliação: ${esc(p.fonte)}`;
+    const selo = p.conf !== "alta" ? ` <span class="selo">a confirmar</span>` : "";
+    const iniciais = p.nome.split(/\s+/).filter(w => /^[A-ZÀ-Ý]/.test(w)).map(w => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("");
+    const foto = p.lattes
+      ? `<img class="foto" loading="lazy" referrerpolicy="no-referrer" alt="" src="https://busca-cv-lattes-api.cnpq.br/busca-textual-api/v1/foto-perfil/${p.lattes}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'foto ini',textContent:'${iniciais}'}))">`
+      : `<span class="foto ini">${iniciais}</span>`;
+    const lattes = p.lattes ? `<a class="lattes" href="https://lattes.cnpq.br/${p.lattes}" target="_blank" rel="noopener">Currículo Lattes</a>` : "";
+    return `<div class="pessoa"><div class="topo" style="--cor:${COR[p.tipo]}">${foto}<div>
+      <div class="nome"><span>${esc(p.nome)}${selo}</span></div>
+      <div class="onde">${esc(onde)} · ${esc(lugar)}</div>${lattes}</div></div>
+      ${vinc.map(v => `<div class="vinc">${v}</div>`).join("")}${extra}
+      ${p.nota ? `<div class="nota">${esc(p.nota)}</div>` : ""}
+      <div class="fonte">${ROTULO[p.tipo]} · ${fonte}</div></div>`;
+  }
+  const ordenar = l => l.slice().sort((a, b) => ORDEM[a.tipo] - ORDEM[b.tipo] || b.artigos.length - a.artigos.length || a.nome.localeCompare(b.nome));
+
+  const painel = document.getElementById("painel");
+  function painelInicial() {
+    const l = ativos();
+    const porCidade = {};
+    l.forEach(p => (porCidade[p.cidade] = porCidade[p.cidade] || []).push(p));
+    const top = Object.entries(porCidade).sort((a, b) => b[1].length - a[1].length);
+    painel.innerHTML = `<h3>${vista === "brasil" ? "No Brasil" : "No mundo"}</h3>
+      <p class="sub">${plural(l.length, "pessoa", "pessoas")} em ${plural(top.length, "cidade", "cidades")}. Clique num ponto do mapa para ver quem está lá.</p>` +
+      top.map(([c, ps]) => `<div class="pessoa" style="cursor:pointer" data-c="${esc(c)}"><div class="nome">${esc(c)}${ps[0].pais !== "Brasil" ? ", " + esc(ps[0].pais) : ""}</div>
+        <div class="onde">${plural(ps.length, "pessoa", "pessoas")} · ${esc([...new Set(ps.map(p => p.instituicao))].slice(0, 3).join("; "))}</div></div>`).join("");
+    painel.querySelectorAll("[data-c]").forEach(el => el.onclick = () => mostrarCidade(el.dataset.c, true));
+  }
+  function mostrarCidade(c, voar) {
+    const ps = ordenar(ativos().filter(p => p.cidade === c));
+    if (!ps.length) return painelInicial();
+    painel.innerHTML = `<p class="sub"><a href="#" id="voltar">← voltar</a></p><h3>${esc(c)}${ps[0].pais !== "Brasil" ? ", " + esc(ps[0].pais) : " (" + esc(ps[0].uf) + ")"}</h3>
+      <p class="sub">${plural(ps.length, "pessoa", "pessoas")}</p>` + ps.map(cartao).join("");
+    document.getElementById("voltar").onclick = e => { e.preventDefault(); painelInicial(); };
+    painel.scrollTop = 0;
+    if (voar && mapa) mapa.panTo([ps[0].lat, ps[0].lon]);
+  }
+
+  const busca = document.getElementById("busca");
+  function lista() {
+    const q = norm(busca.value.trim());
+    const l = ordenar(ativos().filter(p => !q || norm([p.nome, p.instituicao, p.unidade, p.cidade, p.pais].join(" ")).includes(q)));
+    document.getElementById("titulo-lista").textContent = q ? `Resultado da busca (${l.length})` : `Todas as pessoas (${l.length})`;
+    document.getElementById("lista").innerHTML = l.map(cartao).join("") || `<p style="color:var(--suave)">Ninguém encontrado.</p>`;
+  }
+  document.getElementById("localizar").innerHTML = D.a_localizar.map(p =>
+    `<div class="pessoa"><div class="nome"><i class="bola" style="background:${COR[p.tipo]}"></i><span>${esc(p.nome)}</span></div>
+     <div class="vinc">${ROTULO[p.tipo]} · ${esc(p.vinculo)}</div><div class="nota">${esc(p.nota)}</div></div>`).join("");
+
+  // Mapa
+  const mapa = L.map("mapa", { zoomSnap: 0.25, scrollWheelZoom: false, worldCopyJump: true, minZoom: 1.5 });
+  mapa.attributionControl.setPrefix(false).addAttribution("Malhas: Natural Earth, IBGE");
+  const camadaLinhas = L.layerGroup().addTo(mapa), camadaPontos = L.layerGroup().addTo(mapa);
+  const LIMITES = { mundo: [[-48, -125], [62, 150]], brasil: [[-33.8, -74], [5.3, -34.7]] };
+
+  function arco(a, b) {
+    // curva quadrática entre dois pontos, para as linhas não se sobreporem às fronteiras
+    const [la1, lo1] = a, [la2, lo2] = b;
+    const dx = lo2 - lo1, dy = la2 - la1, d = Math.hypot(dx, dy);
+    const k = Math.min(0.22, 3 / Math.max(d, 1)) * d;
+    const cx = (lo1 + lo2) / 2 - dy / d * k, cy = (la1 + la2) / 2 + dx / d * k;
+    const pts = [];
+    for (let t = 0; t <= 1.0001; t += 0.05) {
+      const u = 1 - t;
+      pts.push([u * u * la1 + 2 * u * t * cy + t * t * la2, u * u * lo1 + 2 * u * t * cx + t * t * lo2]);
+    }
+    return pts;
+  }
+
+  function desenhar() {
+    camadaLinhas.clearLayers(); camadaPontos.clearLayers();
+    const porCidade = {};
+    ativos().forEach(p => (porCidade[p.cidade] = porCidade[p.cidade] || []).push(p));
+    const centro = [D.centro.lat, D.centro.lon];
+    Object.entries(porCidade).forEach(([c, ps]) => {
+      const tipo = ps.map(p => p.tipo).sort((a, b) => ORDEM[a] - ORDEM[b])[0];
+      const pos = [ps[0].lat, ps[0].lon];
+      const tipos = [...new Set(ps.map(p => p.tipo))].sort((a, b) => ORDEM[a] - ORDEM[b]);
+      L.circleMarker(pos, {
+        radius: 5 + 2.6 * Math.sqrt(ps.length), color: "#ffffff", weight: 2, fillColor: COR[tipo], fillOpacity: 0.92
+      }).bindTooltip(`<b>${esc(c)}</b>: ${plural(ps.length, "pessoa", "pessoas")}<br>${tipos.map(t => ROTULO[t]).join(", ")}`)
+        .on("click", e => { L.DomEvent.stopPropagation(e); mostrarCidade(c, false); })
+        .addTo(camadaPontos);
+    });
+    // o NeuroLab sempre visível, como centro da rede
+    L.circleMarker(centro, { radius: 9, color: "#d1495b", weight: 3, fillColor: "#ffffff", fillOpacity: 1 })
+      .bindTooltip("<b>NeuroLab</b>, Instituto de Física, UFAL (Maceió)").on("click", () => mostrarCidade("Maceió", false)).addTo(camadaPontos);
+  }
+
+  function atualizar() { desenhar(); painelInicial(); lista(); }
+
+  document.querySelectorAll("#filtros .chip").forEach(b => b.onclick = () => {
+    filtro = b.dataset.f;
+    document.querySelectorAll("#filtros .chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    atualizar();
+  });
+  document.querySelectorAll(".chip.vista").forEach(b => b.onclick = () => {
+    vista = b.dataset.v;
+    document.querySelectorAll(".chip.vista").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    mapa.flyToBounds(LIMITES[vista], { padding: [12, 12], duration: 0.8 });
+    if (camadaUF) camadaUF.setStyle({ opacity: vista === "brasil" ? 1 : 0.5 });
+    atualizar();
+  });
+  busca.oninput = lista;
+
+  mapa.fitBounds(LIMITES.mundo);
+  numeros(); atualizar();
+
+  const legenda = L.control({ position: "bottomleft" });
+  legenda.onAdd = () => {
+    const div = L.DomUtil.create("div", "legenda");
+    div.innerHTML = Object.keys(COR).map(t => `<i style="background:${COR[t]}"></i>${ROTULO[t]}`).join("<br>") +
+      `<br><span class="bola" style="border:3px solid #d1495b;width:12px;height:12px;margin-right:6px;vertical-align:middle"></span>NeuroLab (Maceió)`;
+    return div;
+  };
+  legenda.addTo(mapa);
+
+  let camadaUF = null;
+  fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json")
+    .then(r => r.json())
+    .then(topo => {
+      const paises = topojson.feature(topo, topo.objects.countries);
+      // Fiji cruza a linha de data e vira um traço atravessando o mapa; a Antártida só ocupa espaço
+      paises.features = paises.features.filter(f => !["Fiji", "Antarctica"].includes(f.properties.name));
+      L.geoJSON(paises, { style: f => ({ fillColor: f.properties.name === "Brazil" ? "#fbe9eb" : "#ffffff", fillOpacity: 1, color: "#bdc6d1", weight: 0.8 }), interactive: false })
+        .addTo(mapa).bringToBack();
+      return fetch("https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application/vnd.geo+json&qualidade=minima&intrarregiao=UF");
+    })
+    .then(r => r.json())
+    .then(geo => {
+      camadaUF = L.geoJSON(geo, { style: { fill: false, color: "#d9a7ae", weight: 0.8, opacity: 0.5 }, interactive: false }).addTo(mapa);
+      camadaLinhas.eachLayer(l => l.bringToFront());
+    })
+    .catch(() => {
+      const aviso = L.control({ position: "topright" });
+      aviso.onAdd = () => { const d = L.DomUtil.create("div", "legenda"); d.textContent = "Não foi possível carregar o contorno dos países. Os pontos e a lista continuam funcionando."; return d; };
+      aviso.addTo(mapa);
+    });
+})();
+</script>
+</body>
+</html>
