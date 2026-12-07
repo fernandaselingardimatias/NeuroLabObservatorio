@@ -494,6 +494,26 @@ const DADOS = {
    "artigos": []
   },
   {
+   "nome": "Laís Camila Pereira Alves",
+   "tipo": "ex",
+   "unidade": "Instituto de Física",
+   "instituicao": "Universidade Federal de Alagoas",
+   "cidade": "Maceió",
+   "fonte": "https://lattes.cnpq.br/0554212295175851",
+   "conf": "alta",
+   "nota": "Hoje faz mestrado em Física da Matéria Condensada na UFAL, com outro orientador (Lattes).",
+   "orientacao": "Iniciação científica (2019-2021) e trabalho de conclusão de curso (2024)",
+   "projetos": [],
+   "formacao": "",
+   "id": "lais",
+   "lattes": "0554212295175851",
+   "lat": -9.5556,
+   "lon": -35.7744,
+   "pais": "Brasil",
+   "uf": "AL",
+   "artigos": []
+  },
+  {
    "nome": "Daniel Miranda Castro",
    "tipo": "ex",
    "unidade": "",
