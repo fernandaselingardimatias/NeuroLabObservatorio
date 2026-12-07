@@ -514,6 +514,26 @@ const DADOS = {
    "artigos": []
   },
   {
+   "nome": "Luana Júlia Nunes Ferreira",
+   "tipo": "ex",
+   "unidade": "Instituto de Computação",
+   "instituicao": "Universidade Federal de Alagoas",
+   "cidade": "Maceió",
+   "fonte": "https://lattes.cnpq.br/4307630388273086",
+   "conf": "media",
+   "nota": "Engenheira de computação pela UFAL (2023). Trabalha na Ford Motor Company Brasil desde 2024 e faz mestrado em Informática na UFAL; o Lattes não diz a cidade do trabalho, e o ponto está na UFAL.",
+   "orientacao": "Iniciação científica pelo projeto Universal do CNPq (dito pela Fernanda), por volta de 2018-2019",
+   "projetos": [],
+   "formacao": "",
+   "id": "luana",
+   "lattes": "4307630388273086",
+   "lat": -9.5556,
+   "lon": -35.7744,
+   "pais": "Brasil",
+   "uf": "AL",
+   "artigos": []
+  },
+  {
    "nome": "Daniel Miranda Castro",
    "tipo": "ex",
    "unidade": "",
